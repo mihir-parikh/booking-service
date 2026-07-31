@@ -4,6 +4,7 @@ import Worker from '../models/Worker.js';
 import Booking from '../models/Booking.js';
 import { validate } from '../middleware/validate.js';
 import { AppError } from '../middleware/errors.js';
+import { computeAvailableSlots } from '../services/availability.js';
 
 const router = Router();
 
@@ -52,13 +53,7 @@ router.get('/:id/availability', async (req, res, next) => {
     endTime: { $gt: dayStart },
   }).select('startTime endTime');
 
-  const slots = [];
-  for (let t = dayStart.getTime(); t < dayEnd.getTime(); t += 30 * 60 * 1000) {
-    const slotStart = new Date(t);
-    const slotEnd = new Date(t + 30 * 60 * 1000);
-    const occupied = bookings.some((b) => b.startTime < slotEnd && b.endTime > slotStart);
-    if (!occupied) slots.push({ startTime: slotStart, endTime: slotEnd });
-  }
+  const slots = computeAvailableSlots(dayStart, dayEnd, bookings);
 
   res.json({ date, slots });
 });
