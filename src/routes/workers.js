@@ -46,6 +46,12 @@ router.get('/:id/availability', async (req, res, next) => {
   const dayStart = new Date(`${date}T00:00:00.000Z`);
   const dayEnd = new Date(dayStart.getTime() + 24 * 60 * 60 * 1000);
 
+  /**
+   * For this worker, find already booked slots between the passed start and end time. 
+   * Return only the startTime and endTime fields.
+   * 
+   * Outcome: This worker is already busy in these time slots. 
+   */
   const bookings = await Booking.find({
     workerId: worker._id,
     status: { $in: ['pending', 'confirmed'] },
